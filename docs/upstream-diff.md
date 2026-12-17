@@ -1,47 +1,47 @@
-# 上游源码对照：1.0.9 Beta → 1.0.9 Beta13
+# 上游源码对照：1.0.9 Beta → 1.1.0
 
-这份文档记录 Beta13 相对**上游原始 Java 源码**的实际改动，供审查、二次开发和发布说明使用。README 里的功能描述以这里列出的文件和行为为准。
+这份文档记录 1.1.0 相对**上游原始 Java 源码**的实际改动，供审查、二次开发和发布说明使用。README 里的功能描述以这里列出的文件和行为为准。
 
 ## 1. 对照口径
 
 - **基线（上游）**：`上游源码-原始/com/trhsy/sim`，`ModSim.VERSION = "1.12.2-1.0.9 Beta"`，253 个 `.java` 文件；公开上游为 <https://github.com/trhsy/sim>（分支 `1.12.2`）。
-- **当前（1.1.0）**：`src/main/java/com/trhsy/sim`（本地工程为 `构建/src/main/java/com/trhsy/sim`），`ModSim.VERSION = "1.12.2-1.0.9 Beta13"`，237 个 `.java` 文件。
+- **当前（1.1.0）**：`src/main/java/com/trhsy/sim`（本地工程为 `构建/src/main/java/com/trhsy/sim`），`ModSim.VERSION = "1.12.2-1.1.0"`，242 个 `.java` 文件。
 - **比对方法**：按相对路径逐文件计算 SHA-256；哈希相同记为“未改”，不同记为“修改”；只在一侧存在记为“新增/删除”。
-- **统计范围**：只统计 Java 源码，不含 `src/main/resources` 下的语言、模型、蓝图和贴图，也不含 `build.gradle`、`mcmod.info` 和打包脚本。
-- **注意**：这是**文件级**差异。119 个“修改”文件里有格式化、注释、异常日志和小修，不等于每个文件都重写；具体行为见第 6 节。
+- **统计范围**：只统计 Java 源码，不含 `src/main/resources` 下的语言、模型、蓝图和贴图，也不含 `build.gradle`、`mcmod.info` 和打包脚本。行数变化按 `git diff --no-index --numstat` 统计，新增/删除文件按整文件行数计。
+- **注意**：这是**文件级**差异。121 个“修改”文件里有格式化、注释、异常日志和小修，不等于每个文件都重写；具体行为见第 6 节。
 
 ## 2. 总览
 
 | 状态 | 文件数 | 说明 |
 |---|---:|---|
 | 上游文件总数 | 253 | `1.12.2-1.0.9 Beta` |
-| 当前文件总数 | 237 | `1.12.2-1.1.0` |
-| 未改动 | 94 | 与上游逐字节相同，包含部分核心职业与任务 |
-| 修改 | 119 | 主要分布在 `npcCode`（47）、`gui`（14）、`network`（14）、`loader`（12） |
-| 新增 | 24 | 存档、寻路、经济、物流、手册、兼容层 |
+| 当前文件总数 | 242 | `1.12.2-1.1.0` |
+| 未改动 | 92 | 与上游逐字节相同，包含部分核心职业与任务 |
+| 修改 | 121 | 主要分布在 `npcCode`（47）、`network`（16）、`gui`（14）、`loader`（12） |
+| 新增 | 29 | 存档、寻路、经济、物流、手册、兼容层、建筑传送 |
 | 删除 | 40 | 铜/锡矿与装备、风车、路径箱、旧颗粒、旧快递任务等 |
-| **有变化** | **183** | `+14,390 / -10,693` 行（Java 源码） |
+| **有变化** | **190** | `+15,683 / -10,713` 行（Java 源码） |
 
 按包分布：
 
 | 包 | 新增 | 修改 | 删除 | 未改 | 合计 |
 |---|---:|---:|---:|---:|---:|
-| `npcCode` | 11 | 47 | 3 | 49 | 110 |
-| `network` | 2 | 14 | 5 | 20 | 41 |
+| `npcCode` | 12 | 47 | 3 | 49 | 111 |
+| `network` | 5 | 16 | 5 | 18 | 44 |
 | `block` | 0 | 11 | 10 | 1 | 22 |
 | `item` | 0 | 8 | 13 | 1 | 22 |
-| `gui` | 3 | 14 | 2 | 2 | 21 |
+| `gui` | 4 | 14 | 2 | 2 | 22 |
 | `loader` | 1 | 12 | 1 | 7 | 21 |
 | `entity` | 1 | 4 | 2 | 5 | 12 |
 | `util` | 5 | 2 | 2 | 3 | 12 |
 | `proxy` | 1 | 2 | 0 | 1 | 4 |
 | 其他 | 0 | 5 | 2 | 5 | 12 |
 
-## 3. 新增的 24 个文件
+## 3. 新增的 29 个文件
 
 | 文件 | 行数 | 作用 |
 |---|---:|---|
-| `npcCode/store/SimStore.java` | 324 | 用 `WorldSavedData` + NBT 保存经济、日历、NPC、物流设置和订单；替代 NPC/设置用的 `.sk2` 行文本 |
+| `npcCode/store/SimStore.java` | 332 | 用 `WorldSavedData` + NBT 保存经济、日历、NPC、物流设置和订单；替代 NPC/设置用的 `.sk2` 行文本 |
 | `npcCode/nav/NpcNavigator.java` | 1018 | NPC 统一移动控制器：分段寻路、卡住检测、救援传送 |
 | `npcCode/SimIds.java` | 322 | 职业/种族/特质/建筑类型的稳定 ID，不再拿翻译后的显示名当主键 |
 | `npcCode/economy/Economy.java` | 97 | 工资、产出补贴、买饭、店主喂食、原料费；余额不为负 |
@@ -52,18 +52,23 @@
 | `npcCode/logistics/SupplyOrder.java` | 283 | 供应订单与 NBT 读写 |
 | `npcCode/task/TaskBuyFood.java` | 136 | NPC 饿了去商店买饭，钱从 NPC 流向店主/城市 |
 | `npcCode/task/JobTaskRequestSupply.java` | 129 | 商店向物流中心下单，替代老板自己跑供货点 |
+| `npcCode/build/BuildingInfo.java` | 54 | 建筑传送列表用的轻量数据（名称、坐标、类型、住户数等），避免把整个 `Building` 序列化进网络包 |
 | `entity/ai/FolkPathNavigateGround.java` | 27 | 单次 A* 搜索半径限制为 48 格 |
 | `loader/SimChunkLoader.java` | 287 | 只加载建筑/农场/矿场所在区块 |
-| `proxy/ClientWorldEvents.java` | 27 | 把客户端世界状态重置从服务端事件里拆出来 |
+| `proxy/ClientWorldEvents.java` | 33 | 把客户端世界状态重置从服务端事件里拆出来 |
 | `util/AsyncFileWriter.java` | 96 | 建筑/农场/矿场小文件异步、原子写入 |
 | `util/ModCropCompat.java` | 147 | Pam's HarvestCraft 作物/种子兼容 |
-| `util/SeasonCompat.java` | 57 | Serene Seasons 反射兼容，未安装时行为不变 |
+| `util/SeasonCompat.java` | 144 | Serene Seasons 反射兼容，未安装时行为不变 |
 | `util/WoodHelper.java` | 65 | 木板/原木/木栅栏材料族判断 |
-| `util/Onboarding.java` | 108 | 补发卷轴、新手工具、一次性提示 |
-| `gui/GuiCityGuide.java` | 288 | 16 页市长手册（目录 + 15 个主题） |
-| `gui/GuiStyle.java` | 147 | 原版灰色面板、凹槽、进度条、文本对齐 |
+| `util/Onboarding.java` | 118 | 补发卷轴、新手工具、一次性提示 |
+| `gui/GuiCityGuide.java` | 443 | 18 页市长手册（目录 + 17 个主题） |
+| `gui/GuiStyle.java` | 206 | 原版灰色面板、凹槽、进度条、文本对齐 |
 | `gui/GuiLayout.java` | 96 | 居中、行距、截断、裁剪 |
+| `gui/block/GuiBuildingTeleportList.java` | 371 | 城市建筑传送列表 GUI（建筑箱/控制箱的入口已移除，类仍在客户端注册） |
 | `network/client/PacketLogisticsSnapshot.java` | 52 | 物流快照下发 |
+| `network/client/PacketReturnBuildingList.java` | 99 | 服务端把城市建筑列表发给客户端 |
+| `network/server/PacketRequestBuildingList.java` | 80 | 客户端请求城市建筑列表（建筑传送 GUI 使用） |
+| `network/server/PacketTeleportToBuilding.java` | 140 | 服务端校验目标并执行传送到建筑 |
 | `network/server/PacketToggleLogistics.java` | 111 | 客户端切换物流总开关/单物品开关，服务端校验距离后写 `SimStore` |
 
 ## 4. 删除的 40 个文件
@@ -80,7 +85,7 @@
 | 旧快递任务 | `JobTaskCollectItems`、`JobTaskUnloadItems`、`JobTaskCourierDroppingOff`、`Courier`、`CourierTask` | 被 `LogisticsService` + `JobTaskRequestSupply` 取代 |
 | 旧网络包 | `PacketSyncBuilding`、`PacketSyncNpcData`、`PacketOpenFolkInventoryGui` | NPC 记录改走 `SimStore` 的 NBT；建筑仍写 `buildings/<uuid>.sk2`，但改由 `AsyncFileWriter` 异步原子写入；旧整包同步和旧界面打开包不再需要 |
 
-## 5. 修改的 119 个文件（按包）
+## 5. 修改的 121 个文件（按包）
 
 只列主要文件和行为；完整文件列表见本节末尾。
 
@@ -99,9 +104,10 @@
 - `GuiHud.java`、`GuiRunMod.java`：HUD 与任命书；未启动时提示右键卷轴/按 V。
 - `GuiFolk.java`、`GuiEmployees.java`、`GuiBankATM.java`、`GuiMerchant*.java`：NPC、员工、银行、商店界面。
 
-### `network`（14）
+### `network`（16）
 
 - `PacketSetupMod.java`：只接受 `0/1/999`；非单人服务器要求 OP；首次从 `999` 进入城市时发新手工具和提示。
+- `PacketOpenSetupGui.java`、`PacketUpdateMoney.java`：同步包携带 `gamemode` / `appointed`，避免客户端还没收到资金包时误显示任命书。
 - `PacketHireFolk.java`、`PacketFireFolk.java`、`PacketNewFolk.java`：雇佣/解雇/新生。
 - `PacketBuyStuff.java`、`PacketSellStuff.java`：商店买卖。
 - `PacketUpdateFarmBox.java`、`PacketUpdateMineBox.java`：农场/矿场设置。
@@ -133,7 +139,7 @@
 - `ModSim.java`：版本号、异步写盘 flush、服务器停止事件。
 
 <details>
-<summary>完整修改文件列表（119）</summary>
+<summary>完整修改文件列表（121）</summary>
 
 ```text
 ModSim.java
@@ -193,7 +199,9 @@ loader/SimmodeStart.java
 network/client/ConfigSyncPacket.java
 network/client/PacketOpenControlGui.java
 network/client/PacketOpenFolkGui.java
+network/client/PacketOpenSetupGui.java
 network/client/PacketReturnHireableFolks.java
+network/client/PacketUpdateMoney.java
 network/server/PacketBuyStuff.java
 network/server/PacketDemolishBuilding.java
 network/server/PacketFireFolk.java
@@ -263,17 +271,17 @@ util/items/CommodityAtm.java
 
 | README 里的说法 | 对应实现 | 实际行为 |
 |---|---|---|
-| 16 页市长手册，按 V 打开 | `gui/GuiCityGuide.java`（`PAGES` 16 组）、`key/KeyboardManager.java` | 第 1 页是目录，其余 15 页为开局、第一栋建筑、建筑列表、材料、经济、农业、采矿、职业、商店/物流、NPC 生活、第一天路线、FAQ、发展史 |
+| 18 页市长手册，按 V 打开 | `gui/GuiCityGuide.java`（`PAGES` 18 组）、`key/KeyboardManager.java` | 第 2 页是目录，第 7–8 页是配方速查，其余页覆盖开局、第一栋建筑、建筑列表、材料、经济、农业、采矿、职业、商店/物流、NPC 生活、第一天路线、FAQ 和发展史 |
 | 启动卷轴不消耗 | `item/ItemSimULoader.java` | 右键只发 `PacketOpenSetupGui`，没有 `splitStack/shrink`；接受任命后由 `Onboarding.giveStarterKit` 发建筑箱 ×1、标记棒 ×3 |
 | 新手提示 | `util/Onboarding.java`、`loader/EventLoader.java`、`block/BlockConstructorBox.java`、`npcCode/job/JobBuilder.java` | 登录/首次放置建筑箱/第一栋建筑完工各提示一次；`container.sim.tip.first_building` 在 `JobBuilder.createBuilding` 里发送 |
 | 建筑列表搜索/排序/筛选 | `gui/block/GuiBlockConstructorBlock.java` | 搜索框、表头点击排序（名称/占地/费用/来源）、占地筛选、预算筛选、重置、滚轮、整行点击进入详情 |
 | 材料族兼容 | `util/WoodHelper.java`、`npcCode/build/BuildingBlueprint.java` | `flexibleMaterials = ModSimLoader.gamemode != 2`；木板/原木/木栅栏按族合并，羊毛按 `Blocks.WOOL` 合并；专家模式（2）保持精确匹配 |
 | 放置仍按蓝图 | `BuildingBlueprint`、`JobBuilder.placeBlock` | 材料统计可以合并，但放置使用蓝图原本的 `IBlockState`，不会因为交云杉就改成云杉外观 |
-| 蓝图包 346 个蓝图 | `assets/sim/buildings/buildings_zh_cn.zip` | 346 个 `.txt`；`sim:block_composite_brick`、`sim:block_living`、`sim:block_copper` 均为 0 处 |
-| 中文/英文 | `assets/sim/lang/zh_cn.lang`、`en_us.lang` | `container.sim.guide.*` 中英各 113 个键；手册与新手提示都有英文 |
+| 蓝图包 365 个蓝图 | `assets/sim/buildings/buildings_zh_cn.zip` | 365 个 `.txt`（含 19 个从旧版迁入的建筑）；`sim:block_composite_brick`、`sim:block_living`、`sim:block_copper` 均为 0 处 |
+| 中文/英文 | `assets/sim/lang/zh_cn.lang`、`en_us.lang` | `container.sim.guide.*` 中英各 126 个键（中文 1388 键、英文 1395 键）；手册与新手提示都有英文 |
 | 22 个模组 | `mods/` | 22 个 jar（含本模组）；Forge 日志显示加载 24 个 mod 条目（含 Minecraft/Forge/FML） |
 
-## 7. 未改动的 94 个文件
+## 7. 未改动的 92 个文件
 
 这些文件与上游逐字节相同，说明本版没有重写全部职业和任务逻辑。例子：
 
@@ -284,7 +292,7 @@ util/items/CommodityAtm.java
 - 其他：`BuildingsExtractor`、`ServerProxy`、`SQLiteJDBC`、`ConfigGui`、`ATMscreen`
 
 <details>
-<summary>完整未改动文件列表（94）</summary>
+<summary>完整未改动文件列表（92）</summary>
 
 ```text
 block/enums/EnumBlock.java
@@ -318,11 +326,9 @@ network/client/PacketOpenMarkerGui.java
 network/client/PacketOpenMerchantGui.java
 network/client/PacketOpenMerchantsGui.java
 network/client/PacketOpenMineGui.java
-network/client/PacketOpenSetupGui.java
 network/client/PacketSendBuildingRequirements.java
 network/client/PacketSendFolkSkin.java
 network/client/PacketSendTerrainTypeRequitrements.java
-network/client/PacketUpdateMoney.java
 network/client/PacketUpdateNPC.java
 network/server/PacketGetHireableFolks.java
 network/server/PacketSendBlueprint.java
@@ -389,13 +395,13 @@ util/items/CommodityFlower.java
 
 这些不在 Java 文件统计里，但会直接影响游戏：
 
-- `buildings_zh_cn.zip`：346 个蓝图，352 个 zip 条目（含目录）；三个旧方块 ID 已清零。
+- `buildings_zh_cn.zip`：365 个蓝图，371 个 zip 条目（含目录）；三个旧方块 ID 已清零。`buildings_en_us.zip` 仍为 347 个蓝图，未同步 1.1.0 的 19 个迁入建筑和 54 条改名（已知问题）。
 - 蓝图署名：按 1.7.10 旧版 `模拟大都市` 的 `AU` 字段恢复了 258 个 blueprint 的作者（106 个不同署名）；旧版对比明细见 `docs/旧版迁移-20261111/迁移报告.md`。
 - 蓝图转换清理：19 个旧控制箱被误转成 `minecraft:frosted_ice`、`射箭场`/`花盆酒店` 的旧建造箱被误转成 `chain_command_block`/`end_gateway`，均已清理；`水宫` 的 `+`/`-` 活板门符号冲突已改为 `a`/`b`。
-- `lang/zh_cn.lang`、`lang/en_us.lang`：手册、物流、新手提示的键已补齐；`container.sim.guide.*` 中英各 113 个。
+- `lang/zh_cn.lang`、`lang/en_us.lang`：手册、物流、新手提示的键已补齐；`container.sim.guide.*` 中英各 126 个（中文 1388 键、英文 1395 键）。
 - `mcmod.info`：作者改为 `Simulated Community`，链接改为维护仓库，版本号 `1.12.2-1.1.0`。
 - 旧方块状态/模型/语言键：铜、锡、风车、路径箱、复合砖、地毯方块对应的 `blockstates`、`models`、`lang` 键已删除；风车实体贴图仍留在 `textures/models/`，当前没有代码引用。
-- PCL 包：`Simulated-Beta13-Pack`，22 个模组 jar、Java 8 runtime、PCL 2.99.0.1、Sunflawer 光影（默认未启用）。
+- PCL 包：`Simulated-1.1.0-Pack`，22 个模组 jar、Java 8 runtime、PCL 2.99.0.1、Sunflawer 光影（默认未启用）。
 
 ## 9. 这份对照不能证明什么
 

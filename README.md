@@ -18,8 +18,8 @@
 - **启动卷轴不消耗**（`item/ItemSimULoader.java`）：右键只打开任命/模式界面，不再 `splitStack(1)`；接受任命后由 `util/Onboarding.java` 发建筑箱 ×1、标记棒 ×3。
 - **建筑列表重做**（`gui/block/GuiBlockConstructorBlock.java`）：分类页签、搜索、表头点击排序、占地筛选、预算筛选、重置、滚轮、整行点击。
 - **材料族兼容**（`util/WoodHelper.java` + `npcCode/build/BuildingBlueprint.java`）：正常/创造模式下，木板、原木、木栅栏、羊毛可以交任意变种；放置仍使用蓝图原本的方块状态。
-- **蓝图包修复**：`buildings_zh_cn.zip` 里的 346 个蓝图已重新生成，`sim:block_composite_brick`、`sim:block_living`、`sim:block_copper` 三个旧 ID 均为 0 处，旧包因这些 ID 触发的 `addBuildingBlueprint` 空指针已消除。
-- **中文/英文双语**：手册与新手提示的 `container.sim.guide.*` 中英各 113 个键；物流和提示也有英文。
+- **蓝图包修复**：`buildings_zh_cn.zip` 里的 365 个蓝图已重新生成（含 19 个从旧版迁入的建筑和 54 条译名统一），`sim:block_composite_brick`、`sim:block_living`、`sim:block_copper` 三个旧 ID 均为 0 处，旧包因这些 ID 触发的 `addBuildingBlueprint` 空指针已消除。
+- **中文/英文双语**：手册与新手提示的 `container.sim.guide.*` 中英各 126 个键；物流和提示也有英文。
 - **PCL 绿色完整版**：PCL 2.99.0.1、游戏本体、Forge 14.23.5.2860、Java 8 和 22 个模组已预装；包内附带 Sunflawer 0.4.1 Lightshaft Update 光影（默认未启用）。
 
 ## 相对上游源码改了什么
@@ -29,12 +29,12 @@
 | 状态 | 文件数 | 说明 |
 |---|---:|---|
 | 上游文件总数 | 253 | `1.12.2-1.0.9 Beta` |
-| 当前文件总数 | 237 | `1.12.2-1.1.0` |
-| 未改动 | 94 | 与上游逐字节相同，含 `JobLumberjack`、`JobMiner`、`JobTerrainFormer` 等原版职业 |
-| 修改 | 119 | 主要在 `npcCode` 47、`gui` 14、`network` 14、`loader` 12 |
-| 新增 | 24 | 存档、寻路、经济、物流、手册、兼容层 |
+| 当前文件总数 | 242 | `1.12.2-1.1.0` |
+| 未改动 | 92 | 与上游逐字节相同，含 `JobLumberjack`、`JobMiner`、`JobTerrainFormer` 等原版职业 |
+| 修改 | 121 | 主要在 `npcCode` 47、`network` 16、`gui` 14、`loader` 12 |
+| 新增 | 29 | 存档、寻路、经济、物流、手册、兼容层、建筑传送 |
 | 删除 | 40 | 铜/锡矿与装备、风车、路径箱、旧颗粒、旧快递任务等 |
-| **有变化** | **183** | `+14,390 / -10,693` 行 |
+| **有变化** | **190** | `+15,683 / -10,713` 行 |
 
 完整文件清单和逐项对应见 [docs/upstream-diff.md](docs/upstream-diff.md)。下面只列会影响玩法的部分。
 
@@ -76,7 +76,7 @@
 - 删除上游的铜/锡矿、工具、护甲、颗粒和世界生成（`BlockCopper*`、`BlockTin*`、`ItemCopper*`、`ItemTin*`、`WorldGenerator*`）；`ItemLoader` 保留 `tinPickaxe = Items.IRON_PICKAXE` 等铁制别名，职业代码不用全部重写。
 - 删除风车、路径箱、复合砖、地毯方块、旧牛奶流体实现，以及对应的方块状态/模型/语言键；风车实体贴图仍留在 `textures/models/`，当前没有代码引用。
 - 界面标题和 `mcmod.info` 使用干净的社区维护信息，不再包含旧 QQ 群/公众号/官网文案；作者为 `Simulated Community`，链接指向维护仓库。
-- 以上删除共 40 个 Java 文件；保留的 94 个文件与上游逐字节相同，建筑、职业和数值没有被整体重做。
+- 以上删除共 40 个 Java 文件；保留的 92 个文件与上游逐字节相同，建筑、职业和数值没有被整体重做。
 
 ## 快速开始（PCL 完整版）
 
@@ -189,7 +189,7 @@ Pam's-HarvestCraft-汉化/ 潘马斯农场简体中文补全资源包
 - Requires Minecraft 1.12.2, Forge 14.23.5.2860, Java 8.
 - Download the PCL full package from [Releases](https://github.com/salt-fishes/simulated-city/releases); extract, run `启动器.bat`, and launch `Simulated-1.1.0-Pack`.
 - Press `V` in game for the 18-page mayor's handbook; pages 7-8 show 3x3 recipe layouts.
-- Source diff against upstream 1.0.9 Beta: 94 files unchanged, 119 modified, 24 added, 40 removed; see [docs/upstream-diff.md](docs/upstream-diff.md).
+- Source diff against upstream 1.0.9 Beta: 92 files unchanged, 121 modified, 29 added, 40 removed; see [docs/upstream-diff.md](docs/upstream-diff.md).
 - Build from source with JDK 8: `git clone https://github.com/salt-fishes/simulated-city.git && cd simulated-city && gradlew.bat build`.
 - Known issue: door/bed/sign/stairs/torch/painting placement in blueprints is still being fixed; see [docs/blueprint-special-blocks.md](docs/blueprint-special-blocks.md).
 - License: upstream code/assets remain under their original terms; original contributions in this repository are MIT. See [LICENSE](LICENSE).
